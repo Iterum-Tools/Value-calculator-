@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iterum - Enterprise Portfolio Valuation Calculator</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        input[type="range"] {
+            accent-color: #3b82f6;
+        }
+        /* Hide arrows/spinners for numerical inputs to keep layout clean */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen font-sans antialiased">
+
+    <div class="max-w-6xl mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="border-b border-slate-800 pb-6 mb-8">
+            <h1 class="text-3xl font-bold tracking-tight text-white mb-2">Iterum Enterprise Valuation Model</h1>
+            <p class="text-slate-400 max-w-3xl text-sm">
+                Quantifying the compounding impact of direct asset OpEx savings combined with the institutional NPS operational value chain across large-scale institutional portfolios. Type or slide your metrics to calculate.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            
+            <!-- Left Panel: Inputs -->
+            <div class="lg:col-span-5 bg-slate-950 p-6 rounded-xl border border-slate-800 space-y-6 shadow-xl">
+                <h2 class="text-lg font-semibold text-white border-b border-slate-800 pb-2">Enterprise Metrics</h2>
+                
+                <!-- Unit Count -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <label for="unitCount" class="font-medium text-slate-300">Portfolio Scale (Total Units)</label>
+                        <input type="number" id="unitCountInput" value="5000" min="1" max="500000" class="w-24 font-mono text-right text-blue-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-700 text-xs focus:border-blue-500 focus:outline-none">
+                    </div>
+                    <input type="range" id="unitCount" min="100" max="100000" step="500" value="5000" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <!-- Direct Savings -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <label for="directSavings" class="font-medium text-slate-300">Direct Savings (£/Unit/Year)</label>
+                        <div class="flex items-center space-x-1 font-mono text-xs text-blue-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">
+                            <span>£</span>
+                            <input type="number" id="directSavingsInput" value="35" min="0" max="500" class="w-12 text-right bg-transparent focus:outline-none">
+                        </div>
+                    </div>
+                    <input type="range" id="directSavings" min="10" max="100" step="5" value="35" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <!-- Avg Monthly Rent -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <label for="monthlyRent" class="font-medium text-slate-300">Avg Monthly Rent (£)</label>
+                        <div class="flex items-center space-x-1 font-mono text-xs text-blue-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">
+                            <span>£</span>
+                            <input type="number" id="monthlyRentInput" value="1800" min="0" max="25000" class="w-16 text-right bg-transparent focus:outline-none">
+                        </div>
+                    </div>
+                    <input type="range" id="monthlyRent" min="500" max="6000" step="100" value="1800" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                </div>
+
+                <!-- NPS Lift -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <label for="npsLift" class="font-medium text-slate-300">Target NPS Uplift (Points)</label>
+                        <div class="flex items-center space-x-1 font-mono text-xs text-emerald-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">
+                            <span>+</span>
+                            <input type="number" id="npsLiftInput" value="15" min="0" max="100" class="w-8 text-right bg-transparent focus:outline-none">
+                            <span>pts</span>
+                        </div>
+                    </div>
+                    <input type="range" id="npsLift" min="0" max="30" step="1" value="15" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                    <p class="text-[11px] text-slate-500 italic">Every 1 pt of NPS lift is modeled as a 0.5% boost in lease renewal rates via quicker repair response times.</p>
+                </div>
+
+                <!-- Exit Cap Rate -->
+                <div class="space-y-2">
+                    <div class="flex justify-between items-center text-sm">
+                        <label for="capRate" class="font-medium text-slate-300">Target Exit Cap Rate / Yield</label>
+                        <div class="flex items-center space-x-1 font-mono text-xs text-purple-400 bg-slate-900 px-2 py-0.5 rounded border border-slate-700">
+                            <input type="number" id="capRateInput" value="4.25" min="0.5" max="20.0" step="0.01" class="w-12 text-right bg-transparent focus:outline-none">
+                            <span>%</span>
+                        </div>
+                    </div>
+                    <input type="range" id="capRate" min="3.0" max="6.5" step="0.05" value="4.25" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                </div>
+            </div>
+
+            <!-- Right Panel: Financial Output Outputs -->
+            <div class="lg:col-span-7 space-y-6">
+                
+                <!-- HERO CARD: Total Asset Value Accretion -->
+                <div class="bg-gradient-to-br from-blue-950 via-slate-950 to-slate-950 p-8 rounded-xl border border-blue-900/40 shadow-2xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-blue-500/5 rounded-full blur-2xl"></div>
+                    <p class="text-xs font-semibold tracking-wider text-blue-400 uppercase mb-1">Total Platform Valuation Accretion</p>
+                    <div id="totalAccretion" class="text-5xl font-extrabold text-white tracking-tight my-2">£0</div>
+                    <p class="text-xs text-slate-400">
+                        Derived from combining direct utility-layer cost reductions with indirect structural yield improvements capitalised at the exit cap rate.
+                    </p>
+                </div>
+
+                <!-- Split Output Breakdowns -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Direct NOI Expansion -->
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800">
+                        <div class="text-xs text-slate-400 mb-1">Direct Platform Annual OpEx Savings</div>
+                        <div id="directNoi" class="text-2xl font-bold text-blue-400">£0</div>
+                        <p class="text-[11px] text-slate-500 mt-2">Hardware-as-a-service lifecycle asset tracking optimization.</p>
+                    </div>
+
+                    <!-- Indirect NPS Expansion -->
+                    <div class="bg-slate-950 p-5 rounded-xl border border-slate-800">
+                        <div class="text-xs text-slate-400 mb-1">Indirect NPS Operational Value</div>
+                        <div id="indirectNoi" class="text-2xl font-bold text-emerald-400">£0</div>
+                        <p class="text-[11px] text-slate-500 mt-2">Savings from reduced turnover churn, void containment, and lower CAC.</p>
+                    </div>
+                </div>
+
+                <!-- Detailed Underwriting Waterfall Table -->
+                <div class="bg-slate-950 rounded-xl border border-slate-800 overflow-hidden shadow-xl">
+                    <div class="px-5 py-4 border-b border-slate-800 bg-slate-900/50">
+                        <h3 class="text-sm font-semibold text-white">Annual Net Operating Income (NOI) Expansion Waterfall</h3>
+                    </div>
+                    <table class="w-full text-left text-xs text-slate-300">
+                        <thead class="bg-slate-900/30 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                            <tr>
+                                <th class="px-5 py-3">Value Driver</th>
+                                <th class="px-5 py-3 text-right">Annual Impact</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/60 font-mono">
+                            <tr>
+                                <td class="px-5 py-3 font-sans text-slate-300">Direct Appliance Maintenance & Asset Optimization</td>
+                                <td id="tableDirect" class="px-5 py-3 text-right text-blue-400">£0</td>
+                            </tr>
+                            <tr>
+                                <td class="px-5 py-3 font-sans text-slate-300">Tenant Churn Mitigation <span class="text-slate-500 block text-[10px] font-mono">Avoiding deep-clean, repaint & letting void losses (£3,000 per event)</span></td>
+                                <td id="tableChurn" class="px-5 py-3 text-right text-emerald-400">£0</td>
+                            </tr>
+                            <tr>
+                                <td class="px-5 py-3 font-sans text-slate-300">Customer Acquisition Cost (CAC) Reduction <span class="text-slate-500 block text-[10px] font-mono">Organic referrals & HomeViews reviews saving £50/unit across turned over stock</span></td>
+                                <td id="tableCac" class="px-5 py-3 text-right text-emerald-400">£0</td>
+                            </tr>
+                            <tr class="bg-slate-900/40 text-sm font-bold font-sans text-white border-t border-slate-800">
+                                <td class="px-5 py-4">Combined Platform NOI Expansion</td>
+                                <td id="tableTotalNoi" class="px-5 py-4 text-right text-white font-mono">£0</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Institutional Valuation Calculation Logic -->
+    <script>
+        // DOM Element Mapping
+        const inputs = {
+            unitCount: document.getElementById('unitCount'),
+            unitCountInput: document.getElementById('unitCountInput'),
+            directSavings: document.getElementById('directSavings'),
+            directSavingsInput: document.getElementById('directSavingsInput'),
+            monthlyRent: document.getElementById('monthlyRent'),
+            monthlyRentInput: document.getElementById('monthlyRentInput'),
+            npsLift: document.getElementById('npsLift'),
+            npsLiftInput: document.getElementById('npsLiftInput'),
+            capRate: document.getElementById('capRate'),
+            capRateInput: document.getElementById('capRateInput')
+        };
+
+        const displays = {
+            totalAccretion: document.getElementById('totalAccretion'),
+            directNoi: document.getElementById('directNoi'),
+            indirectNoi: document.getElementById('indirectNoi'),
+            tableDirect: document.getElementById('tableDirect'),
+            tableChurn: document.getElementById('tableChurn'),
+            tableCac: document.getElementById('tableCac'),
+            tableTotalNoi: document.getElementById('tableTotalNoi')
+        };
+
+        // Standard Currency Formatter
+        const formatCurrency = (val) => {
+            return new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }).format(val);
+        };
+
+        // Underwriting Calculation Engine
+        function calculateModel() {
+            // Read values directly from the typed numbers
+            const units = parseInt(inputs.unitCountInput.value) || 0;
+            const savingsPerUnit = parseFloat(inputs.directSavingsInput.value) || 0;
+            const monthlyRent = parseFloat(inputs.monthlyRentInput.value) || 0;
+            const npsPoints = parseInt(inputs.npsLiftInput.value) || 0;
+            const capRate = (parseFloat(inputs.capRateInput.value) || 0) / 100;
+
+            // Underlying Institutional Underwriting Constants
+            const baselineTurnoverRate = 0.35; // 35% standard market churn rate
+            const turnoverFrictionCost = 3000;  // Institutional cost per void event (Clean, Paint, Void Days, Admin)
+            const marketingSpendPerUnit = 50;  // Direct localized reduction in premium portals/adword reliance
+
+            // Phase 1: Compute Direct Value Layers
+            const annualDirectSavings = units * savingsPerUnit;
+
+            // Phase 2: Compute Indirect NPS Operational Value Chain Layers
+            const turnoverRateReduction = npsPoints * 0.005; 
+            const unitsSavedFromChurn = Math.max(0, units * (baselineTurnoverRate * turnoverRateReduction));
+            
+            const annualChurnSavings = unitsSavedFromChurn * turnoverFrictionCost;
+            const annualCacSavings = unitsSavedFromChurn * marketingSpendPerUnit;
+            
+            const totalIndirectNoi = annualChurnSavings + annualCacSavings;
+            const combinedNoiExpansion = annualDirectSavings + totalIndirectNoi;
+
+            // Phase 3: Capitalise the Expanded Income to determine Asset Capital Appreciation
+            const assetCapitalAppreciation = capRate > 0 ? (combinedNoiExpansion / capRate) : 0;
+
+            // Render calculations smoothly to display fields
+            displays.totalAccretion.textContent = formatCurrency(assetCapitalAppreciation);
+            displays.directNoi.textContent = formatCurrency(annualDirectSavings);
+            displays.indirectNoi.textContent = formatCurrency(totalIndirectNoi);
+            
+            displays.tableDirect.textContent = formatCurrency(annualDirectSavings);
+            displays.tableChurn.textContent = formatCurrency(annualChurnSavings);
+            displays.tableCac.textContent = formatCurrency(annualCacSavings);
+            displays.tableTotalNoi.textContent = formatCurrency(combinedNoiExpansion);
+        }
+
+        // Setup Bindings between Sliders and Number Inputs
+        function setupDualBinding(sliderId, inputId) {
+            const slider = inputs[sliderId];
+            const numInput = inputs[inputId];
+
+            // Slider moves -> update numerical input field
+            slider.addEventListener('input', () => {
+                numInput.value = slider.value;
+                calculateModel();
+            });
+
+            // Numerical field types -> update slider position (if within normal slider range)
+            numInput.addEventListener('input', () => {
+                if(numInput.value !== "") {
+                    slider.value = numInput.value;
+                }
+                calculateModel();
+            });
+        }
+
+        // Bind all interactive inputs pairs
+        setupDualBinding('unitCount', 'unitCountInput');
+        setupDualBinding('directSavings', 'directSavingsInput');
+        setupDualBinding('monthlyRent', 'monthlyRentInput');
+        setupDualBinding('npsLift', 'npsLiftInput');
+        setupDualBinding('capRate', 'capRateInput');
+
+        // Initialize execution on runtime load
+        calculateModel();
+    </script>
+</body>
+</html>
